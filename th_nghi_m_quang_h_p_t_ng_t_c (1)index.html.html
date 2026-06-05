@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phòng Thí Nghiệm Ảo: Khám Phá Quang Hợp Ở Thực Vật</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+    </style>
+</head>
+<body class="bg-slate-955 bg-gradient-to-b from-slate-950 to-slate-900 text-slate-100 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="border-b border-emerald-950 bg-slate-900/90 backdrop-blur sticky top-0 z-50 px-6 py-4 flex flex-wrap justify-between items-center gap-4">
+        <div class="flex items-center gap-3">
+            <div class="p-2.5 bg-emerald-600 rounded-xl text-white shadow-lg shadow-emerald-900/30">
+                <i data-lucide="leaf" class="w-6 h-6 animate-pulse"></i>
+            </div>
+            <div>
+                <h1 class="text-lg font-bold text-white flex items-center gap-2">
+                    Khám Phá Sinh Học: Quang Hợp Ở Thực Vật
+                    <span class="text-xs bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2.5 py-0.5 rounded-full font-normal">Lab ảo 2.0</span>
+                </h1>
+                <p class="text-xs text-slate-400">Điều chỉnh các tác nhân môi trường để tìm ra quy luật tối ưu của sự sống</p>
+            </div>
+        </div>
+        
+        <!-- Game Stats Board -->
+        <div class="flex items-center gap-4 bg-slate-800/90 px-4 py-2 rounded-xl border border-slate-700/50">
+            <div class="flex items-center gap-2">
+                <i data-lucide="sparkles" class="w-5 h-5 text-amber-400"></i>
+                <div>
+                    <div class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Điểm Nghiên Cứu</div>
+                    <div id="score-display" class="text-sm font-extrabold text-emerald-400">0 XP</div>
+                </div>
+            </div>
+            <div class="h-8 w-px bg-slate-700"></div>
+            <div class="flex items-center gap-2">
+                <i data-lucide="shield-check" class="w-5 h-5 text-emerald-400 flex-shrink-0"></i>
+                <div>
+                    <div class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Huy Hiệu</div>
+                    <div id="badge-display" class="text-xs font-semibold text-slate-300">Tập Sự Sinh Học</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 p-6 max-w-7xl mx-auto w-full">
+        
+        <!-- Left Column: Simulation Window & Parameters (7 cols) -->
+        <div class="lg:col-span-7 flex flex-col gap-6">
+            
+            <!-- Interactive Beaker Simulation Box -->
+            <div class="bg-slate-800 rounded-2xl border border-slate-700/40 overflow-hidden shadow-xl flex flex-col relative">
+                <div class="px-5 py-3.5 border-b border-slate-700/50 flex justify-between items-center bg-slate-800/50">
+                    <span class="font-semibold text-sm text-slate-200 flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 bg-emerald-500 rounded-full animate-ping"></span>
+                        Hệ Thống Trực Quan Hóa Sủi Bọt Khí Ôxy ($O_2$)
+                    </span>
+                    <button id="btn-reset" class="text-xs flex items-center gap-1.5 px-3 py-1.5 bg-slate-700 hover:bg-slate-600 rounded-lg text-slate-300 transition-all">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Thiết lập lại
+                    </button>
+                </div>
+                
+                <!-- Canvas Container -->
+                <div class="relative bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 flex-1 flex flex-col items-center justify-center p-4 min-h-[380px] md:min-h-[440px]">
+                    <canvas id="photosynthesis-canvas" class="w-full h-full max-w-[550px] aspect-[4/3] rounded-xl bg-slate-950 shadow-inner"></canvas>
+                    
+                    <!-- Real-time HUD overlay info -->
+                    <div class="absolute top-6 left-6 bg-slate-900/90 border border-slate-800 px-3 py-2 rounded-xl text-xs space-y-1">
+                        <div class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Số liệu tức thời</div>
+                        <div class="flex justify-between gap-4">
+                            <span class="text-slate-400">Số bọt khí:</span>
+                            <span class="font-bold text-emerald-400" id="hud-bubble-count">0 bọt/phút</span>
+                        </div>
+                        <div class="flex justify-between gap-4">
+                            <span class="text-slate-400">Độ mở khí khổng:</span>
+                            <span class="font-bold text-indigo-400" id="hud-stomata-status">100% (Mở)</span>
+                        </div>
+                        <div class="flex justify-between gap-4">
+                            <span class="text-slate-400">Hiệu suất quang hợp:</span>
+                            <span class="font-bold text-amber-400" id="hud-rate-percent">0%</span>
+                        </div>
+                    </div>
+
+                    <!-- Light Spectrum HUD -->
+                    <div class="absolute bottom-6 right-6 bg-slate-900/90 border border-slate-800 px-3 py-2 rounded-xl text-xs flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full" id="hud-spectrum-color-dot" style="background-color: #ffffff;"></span>
+                        <span class="text-slate-400">Quang phổ đèn:</span>
+                        <span class="font-bold text-white uppercase" id="hud-spectrum-color-text">Trắng</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Parameters Sliders Card -->
+            <div class="bg-slate-800/90 rounded-2xl border border-slate-700/40 p-6 shadow-xl">
+                <h3 class="text-sm font-bold uppercase tracking-wider text-emerald-400 mb-5 flex items-center gap-2">
+                    <i data-lucide="sliders" class="w-4.5 h-4.5"></i> Điều Chỉnh Nhân Tố Môi Trường
+                </h3>
+                
+                <div class="space-y-6">
+                    <!-- Variable 1: Light Intensity -->
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <label for="slider-light" class="text-sm font-medium text-slate-300 flex items-center gap-2">
+                                <i data-lucide="sun" class="w-4 h-4 text-amber-400"></i>
+                                Cường độ ánh sáng (Lux)
+                            </label>
+                            <span id="val-light" class="text-sm font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">50%</span>
+                        </div>
+                        <input type="range" id="slider-light" min="0" max="100" step="1" value="50" class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-amber-500">
+                        <div class="flex justify-between text-[10px] text-slate-500 mt-1">
+                            <span>Tối đen (0%)</span>
+                            <span>Bóng râm (30%)</span>
+                            <span>Ánh sáng vừa (60%)</span>
+                            <span>Nắng gắt dồi dào (100%)</span>
+                        </div>
+                    </div>
+
+                    <!-- Variable 2: CO2 Concentration -->
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <label for="slider-co2" class="text-sm font-medium text-slate-300 flex items-center gap-2">
+                                <i data-lucide="cloud" class="w-4 h-4 text-indigo-400"></i>
+                                Nồng độ khí CO₂ (ppm - Phần triệu)
+                            </label>
+                            <span id="val-co2" class="text-sm font-bold text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded border border-indigo-500/20">400 ppm</span>
+                        </div>
+                        <input type="range" id="slider-co2" min="0" max="1200" step="50" value="400" class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-indigo-500">
+                        <div class="flex justify-between text-[10px] text-slate-500 mt-1">
+                            <span>Thiếu hụt (0 ppm)</span>
+                            <span>Môi trường tự nhiên (400 ppm)</span>
+                            <span>Bão hòa lý tưởng (1000 ppm)</span>
+                        </div>
+                    </div>
+
+                    <!-- Variable 3: Temperature -->
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <label for="slider-temp" class="text-sm font-medium text-slate-300 flex items-center gap-2">
+                                <i data-lucide="thermometer" class="w-4 h-4 text-rose-400"></i>
+                                Nhiệt độ môi trường (°C)
+                            </label>
+                            <span id="val-temp" class="text-sm font-bold text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">25°C</span>
+                        </div>
+                        <input type="range" id="slider-temp" min="0" max="60" step="1" value="25" class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-rose-500">
+                        <div class="flex justify-between text-[10px] text-slate-500 mt-1">
+                            <span>Đóng băng (0°C)</span>
+                            <span>Mát mẻ (25°C)</span>
+                            <span>Ấm áp tối ưu (35°C)</span>
+                            <span>Quá nóng - Sát hại enzyme (60°C)</span>
+                        </div>
+                    </div>
+
+                    <!-- Variable 4: Light Color Selection -->
+                    <div>
+                        <label class="text-sm font-medium text-slate-300 block mb-2 flex items-center gap-2">
+                            <i data-lucide="palette" class="w-4 h-4 text-purple-400"></i>
+                            Quang phổ ánh sáng (Màu sắc ánh sáng chiếu)
+                        </label>
+                        <div class="grid grid-cols-4 gap-2">
+                            <button type="button" data-color="white" class="color-btn py-2 px-3 bg-white text-slate-950 font-bold rounded-lg text-xs hover:opacity-90 active:scale-95 transition-all ring-2 ring-emerald-500 ring-offset-2 ring-offset-slate-800">Trắng</button>
+                            <button type="button" data-color="red" class="color-btn py-2 px-3 bg-red-600 text-white font-bold rounded-lg text-xs hover:opacity-90 active:scale-95 transition-all">Đỏ</button>
+                            <button type="button" data-color="blue" class="color-btn py-2 px-3 bg-blue-600 text-white font-bold rounded-lg text-xs hover:opacity-90 active:scale-95 transition-all">Xanh Dương</button>
+                            <button type="button" data-color="green" class="color-btn py-2 px-3 bg-emerald-600 text-white font-bold rounded-lg text-xs hover:opacity-90 active:scale-95 transition-all">Xanh Lục</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Learning Quest Panel & Database (5 cols) -->
+        <div class="lg:col-span-5 flex flex-col gap-6">
+            
+            <!-- Active Mission Panel (Gamification) -->
+            <div class="bg-gradient-to-br from-emerald-950/40 to-slate-900 border border-emerald-500/30 rounded-2xl p-6 shadow-xl relative overflow-hidden">
+                <div class="absolute -right-16 -top-16 w-36 h-36 bg-emerald-500/10 rounded-full blur-xl pointer-events-none"></div>
+                
+                <div class="flex items-center gap-2 mb-3">
+                    <span class="flex h-2 w-2 relative">
+                      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                      <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                    </span>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-400">Nhiệm Vụ Khám Phá Khoa Học</h3>
+                </div>
+                
+                <h4 id="quest-title" class="text-base font-bold text-white mb-2">Thử thách 1: Hiện tượng bão hòa Ánh sáng</h4>
+                <p id="quest-description" class="text-xs text-slate-300 mb-4 leading-relaxed">
+                    Hãy điều chỉnh nồng độ khí <strong class="text-indigo-300">CO₂ = 800 ppm</strong> và nhiệt độ <strong class="text-rose-300">T = 30°C</strong>. Sau đó từ từ tăng Cường độ ánh sáng từ <strong class="text-amber-300">10% lên 100%</strong>. Quan sát xem tốc độ sủi bọt ôxy có liên tục tăng lên hay sẽ dừng lại ở một mức giới hạn nào đó?
+                </p>
+
+                <!-- Question Verification area -->
+                <div id="quest-action-box" class="bg-slate-950/80 p-4 rounded-xl border border-emerald-500/20 mb-4">
+                    <div class="text-xs font-semibold text-emerald-300 mb-2">Câu hỏi kiểm chứng:</div>
+                    <p id="quest-question" class="text-xs text-slate-200 mb-3">Khi tăng cường độ ánh sáng vượt qua một mức nhất định (trong khi nồng độ CO₂ và nhiệt độ không đổi), tốc độ quang hợp sẽ:</p>
+                    
+                    <div id="quest-options" class="grid grid-cols-1 gap-2">
+                        <!-- Options generated dynamically -->
+                    </div>
+                </div>
+
+                <!-- Live Feedback Box -->
+                <div id="quest-feedback" class="hidden p-3 rounded-lg text-xs font-medium flex items-start gap-2">
+                    <!-- Feedback content dynamically -->
+                </div>
+            </div>
+
+            <!-- Scientific Data Collector -->
+            <div class="bg-slate-800 rounded-2xl border border-slate-700/40 p-6 shadow-xl flex-1 flex flex-col">
+                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-4 flex items-center gap-2">
+                    <i data-lucide="database" class="w-4.5 h-4.5"></i> Sổ Tay Thu Thập Số Liệu Lab
+                </h3>
+
+                <!-- Simple Live Data Table -->
+                <div class="overflow-x-auto bg-slate-900 rounded-xl border border-slate-800 mb-4">
+                    <table class="w-full text-xs text-left">
+                        <thead class="bg-slate-950 text-slate-400 uppercase tracking-wider text-[9px] border-b border-slate-800">
+                            <tr>
+                                <th class="p-3 font-medium">Ánh sáng</th>
+                                <th class="p-3 font-medium">Màu</th>
+                                <th class="p-3 font-medium">CO₂</th>
+                                <th class="p-3 font-medium">Nhiệt độ</th>
+                                <th class="p-3 font-medium">Tốc độ sủi bọt</th>
+                            </tr>
+                        </thead>
+                        <tbody id="data-table-body">
+                            <!-- Live updated row preview -->
+                            <tr class="border-b border-slate-800 text-slate-300">
+                                <td class="p-3 font-semibold text-amber-400" id="td-light">50%</td>
+                                <td class="p-3 font-semibold text-white" id="td-color">Trắng</td>
+                                <td class="p-3 text-indigo-400" id="td-co2">400 ppm</td>
+                                <td class="p-3 text-rose-400" id="td-temp">25°C</td>
+                                <td class="p-3 text-emerald-400 font-bold font-mono" id="td-bubble">30 bọt/phút</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Record Button -->
+                <button id="btn-add-record" class="w-full py-2 bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-900/20 mb-4">
+                    <i data-lucide="save" class="w-4 h-4"></i> Lưu số liệu hiện hành vào Nhật ký Lab
+                </button>
+
+                <!-- History list of saved measurements -->
+                <div class="flex-1 overflow-y-auto max-h-[150px] border border-slate-700/30 rounded-xl bg-slate-900/40 p-2 text-xs">
+                    <div class="text-[10px] text-slate-500 font-bold uppercase tracking-wider px-2 mb-1.5">Kết quả lưu trữ:</div>
+                    <div id="saved-records" class="space-y-1.5 text-[11px]">
+                        <div class="text-slate-500 text-center py-4 italic">Chưa có bản ghi thực nghiệm nào. Hãy đo đạc và nhấn lưu!</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Collapsible Theory and Application section -->
+    <section class="max-w-7xl mx-auto w-full px-6 pb-8">
+        <div class="bg-slate-800/80 border border-slate-700/40 rounded-2xl p-6 shadow-xl">
+            <button id="toggle-theory" class="w-full flex justify-between items-center text-left">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="book-marked" class="text-emerald-400 w-5 h-5"></i>
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-white">Tổng Kết Bản Chất Quang Hợp & Ứng Dụng Đời Sống</h3>
+                </div>
+                <i data-lucide="chevron-down" id="theory-chevron" class="w-5 h-5 text-slate-400 transition-transform"></i>
+            </button>
+            
+            <div id="theory-content" class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6 border-t border-slate-700/30 pt-6 text-sm leading-relaxed text-slate-300">
+                <!-- Theoretical Summary -->
+                <div>
+                    <h4 class="font-bold text-white mb-2 flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span> 
+                        Tự rút ra bản chất quang hợp
+                    </h4>
+                    <p class="mb-3 text-xs text-slate-300">
+                        Thông qua các cuộc thử nghiệm ảo, chúng ta khám phá được quá trình quang hợp ở lá cây phụ thuộc mật thiết vào các yếu tố ngoại cảnh. Phương trình tổng quát biểu diễn dưới dạng:
+                    </p>
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-center mb-4 font-mono text-xs text-emerald-400 leading-normal">
+                        6CO₂ + 6H₂O <br>
+                        <span class="text-[10px] text-amber-400">↓ (Năng lượng ánh sáng / Diệp lục) ↓</span> <br>
+                        C₆H₁₂O₆ (Glucose) + 6O₂ ↑ (Khí bọt)
+                    </div>
+                    <h5 class="font-bold text-white mb-1.5 text-xs">Ba bài học chính từ thí nghiệm:</h5>
+                    <ul class="list-disc pl-5 text-xs space-y-1.5 text-slate-300">
+                        <li><strong>Ánh sáng tối ưu:</strong> Lá cây hấp thụ cực tốt dải ánh sáng đỏ và xanh dương, nhưng phản xạ hầu như toàn bộ ánh sáng xanh lục (đây là lý do vì sao hầu hết lá cây có màu xanh lục).</li>
+                        <li><strong>Bão hòa CO₂ & Ánh sáng:</strong> Khi đạt đến điểm bão hòa, tốc độ quang hợp sẽ không tăng thêm dù ta tăng nguồn cung ánh sáng hoặc khí CO₂.</li>
+                        <li><strong>Nhạy cảm Nhiệt độ:</strong> Các phản ứng hóa sinh trong quang hợp được điều khiển bởi hệ thống Enzyme (men sinh học). Nhiệt độ quá thấp làm chậm hoạt động, quá cao trên 45°C phá hủy hoàn toàn cấu trúc enzyme dẫn đến ngừng quang hợp.</li>
+                    </ul>
+                </div>
+
+                <!-- Real-life Applications -->
+                <div class="space-y-4">
+                    <h4 class="font-bold text-white mb-2 flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 bg-amber-500 rounded-full"></span> 
+                        Ứng dụng nông nghiệp công nghệ cao
+                    </h4>
+                    <div class="flex gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-purple-500/10 flex items-center justify-center text-purple-400 flex-shrink-0">
+                            <i data-lucide="lightbulb" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h5 class="font-bold text-white text-xs">Hệ thống đèn LED nông nghiệp chuyên dụng</h5>
+                            <p class="text-xs text-slate-400 mt-1">Trong các nhà màng hiện đại, thay vì sử dụng toàn bộ ánh sáng mặt trời, người ta lắp đặt đèn LED chuyên biệt phát ra ánh sáng đỏ và xanh dương để tiết kiệm năng lượng mà vẫn duy trì hiệu suất quang hợp cực đại cho rau sạch.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-500/10 flex items-center justify-center text-indigo-400 flex-shrink-0">
+                            <i data-lucide="spray-can" class="w-5 h-5 font-bold"></i>
+                        </div>
+                        <div>
+                            <h5 class="font-bold text-white text-xs">Bón phân khí (Ủ Carbon Dioxide)</h5>
+                            <p class="text-xs text-slate-400 mt-1">Trong nhà kính, nông dân thường chủ động tăng nồng độ khí CO₂ lên gấp 2-3 lần mức tự nhiên bằng bình khí hóa lỏng để thúc đẩy tăng tốc quang hợp giúp rau củ tăng trưởng gấp đôi.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-rose-500/10 flex items-center justify-center text-rose-400 flex-shrink-0">
+                            <i data-lucide="thermometer-sun" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h5 class="font-bold text-white text-xs">Ổn định nhiệt độ nhà màng tự động</h5>
+                            <p class="text-xs text-slate-400 mt-1">Các tấm rèm và giàn làm mát bằng hơi nước cảm biến tự động giúp cây trồng luôn quang hợp ổn định quanh vùng nhiệt độ lý tưởng 28°C - 35°C bất kể thời tiết nắng nóng kỷ lục bên ngoài.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Custom Modal for Alerts/Messages -->
+    <div id="custom-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+        <div class="bg-slate-800 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+            <div class="flex items-center gap-3 mb-4">
+                <div id="modal-icon-bg" class="p-3 rounded-full bg-emerald-500/10 text-emerald-400">
+                    <i data-lucide="award" id="modal-icon" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h3 id="modal-title" class="text-lg font-bold text-white">Thành tựu mới</h3>
+                    <p id="modal-subtitle" class="text-xs text-slate-400">Học viện Thực vật vũ trụ</p>
+                </div>
+            </div>
+            <p id="modal-message" class="text-sm text-slate-300 mb-6 leading-relaxed">Nội dung thông báo...</p>
+            <div class="flex justify-end gap-3">
+                <button id="modal-btn-close" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white rounded-xl text-sm font-semibold transition-all">
+                    Tiếp tục học tập
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Script Logic -->
+    <script>
+        // Simulation Parameters
+        let lightIntensity = 50; // 0 to 100%
+        let co2Conc = 400;       // 0 to 1200 ppm
+        let temperature = 25;    // 0 to 60 °C
+        let lightColor = 'white';// 'white', 'red', 'blue', 'green'
+        
+        let score = 0;
+        let completedQuests = new Set();
+        let savedRecords = [];
+        let currentQuestIndex = 0;
+
+        // Bubble Simulation State
+        let bubbles = [];
+        let bubbleSpawnTimer = 0;
+
+        // UI references
+        const canvas = document.getElementById('photosynthesis-canvas');
+        const ctx = canvas.getContext('2d');
+        const sliderLight = document.getElementById('slider-light');
+        const sliderCo2 = document.getElementById('slider-co2');
+        const sliderTemp = document.getElementById('slider-temp');
+        
+        const valLight = document.getElementById('val-light');
+        const valCo2 = document.getElementById('val-co2');
+        const valTemp = document.getElementById('val-temp');
+
+        const hudBubbleCount = document.getElementById('hud-bubble-count');
+        const hudStomataStatus = document.getElementById('hud-stomata-status');
+        const hudRatePercent = document.getElementById('hud-rate-percent');
+        const hudSpectrumColorDot = document.getElementById('hud-spectrum-color-dot');
+        const hudSpectrumColorText = document.getElementById('hud-spectrum-color-text');
+
+        const tdLight = document.getElementById('td-light');
+        const tdColor = document.getElementById('td-color');
+        const tdCo2 = document.getElementById('td-co2');
+        const tdTemp = document.getElementById('td-temp');
+        const tdBubble = document.getElementById('td-bubble');
+
+        const scoreDisplay = document.getElementById('score-display');
+        const badgeDisplay = document.getElementById('badge-display');
+        const btnAddRecord = document.getElementById('btn-add-record');
+        const btnReset = document.getElementById('btn-reset');
+        const recordsList = document.getElementById('saved-records');
+
+        // Quest elements
+        const questTitle = document.getElementById('quest-title');
+        const questDescription = document.getElementById('quest-description');
+        const questQuestion = document.getElementById('quest-question');
+        const questOptions = document.getElementById('quest-options');
+        const questFeedback = document.getElementById('quest-feedback');
+
+        // Modal Elements
+        const modal = document.getElementById('custom-modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalMessage = document.getElementById('modal-message');
+        const modalBtnClose = document.getElementById('modal-btn-close');
+        const modalIcon = document.getElementById('modal-icon');
+        const modalIconBg = document.getElementById('modal-icon-bg');
+
+        // Missions List
+        const quests = [
+            {
+                id: 1,
+                title: "Thử thách 1: Điểm bão hòa Ánh sáng",
+                description: "Giữ khí <strong class='text-indigo-300'>CO₂ ở 800 ppm</strong> và nhiệt độ <strong class='text-rose-300'>30°C</strong>. Tăng dần cường độ ánh sáng từ <strong class='text-amber-300'>10% lên 100%</strong>. Hãy lưu ý xem số lượng bọt khí tăng liên tục hay bị khựng lại từ mức bao nhiêu %?",
+                question: "Ở một cường độ nhất định, dù tiếp tục tăng cường độ ánh sáng chiếu vào, tốc độ quang hợp không tăng thêm nữa. Hiện tượng này chứng minh điều gì?",
+                options: [
+                    { text: "Cây đã đạt đến điểm bão hòa ánh sáng, nhân tố hạn chế lúc này là nhiệt độ hoặc CO₂.", correct: true, feedback: "Chính xác! Khi vượt qua điểm bão hòa ánh sáng, tốc độ quang hợp bị giới hạn bởi các nhân tố khác như nồng độ CO₂ hoặc lượng nước." },
+                    { text: "Cây đã chết do ánh sáng quá chói.", correct: false, feedback: "Ánh sáng mặt trời bình thường cây vẫn sống tốt. Hãy quan sát số lượng bọt khí vẫn sủi đều đặn không giảm về không." },
+                    { text: "Lá cây chuyển sang hô hấp hiếu khí hoàn toàn.", correct: false, feedback: "Quang hợp vẫn diễn ra song song và duy trì ổn định chứ không bị biến mất hay chuyển thành hô hấp thuần túy." }
+                ],
+                points: 100,
+                badge: "Học Viên Quang Năng"
+            },
+            {
+                id: 2,
+                title: "Thử thách 2: Đi tìm sắc màu vô dụng với thực vật",
+                description: "Đặt ánh sáng ở <strong class='text-amber-300'>70%</strong>, <strong class='text-indigo-300'>CO₂ = 600 ppm</strong>, nhiệt độ <strong class='text-rose-300'>30°C</strong>. Hãy click thử lần lượt qua các nút màu ánh sáng: <strong>Trắng, Đỏ, Xanh Dương, Xanh Lục</strong> để xem màu nào sủi bọt khí kém nhất.",
+                question: "Màu ánh sáng nào kích thích quá trình quang hợp yếu nhất (đầu ra bọt khí giảm sút tồi tệ nhất)?",
+                options: [
+                    { text: "Màu Đỏ", correct: false, feedback: "Sai rồi! Màu Đỏ và Xanh Dương là hai bước sóng được hệ sắc tố diệp lục hấp thụ cực kỳ hiệu quả để quang hợp." },
+                    { text: "Màu Xanh Dương", correct: false, feedback: "Không đúng! Ánh sáng Xanh Dương có năng lượng hạt photon rất cao giúp hoạt hóa mạnh quá trình tạo bọt khí." },
+                    { text: "Màu Xanh Lục", correct: true, feedback: "Tuyệt đỉnh! Sắc tố diệp lục của lá cây hầu như không hấp thụ ánh sáng xanh lục mà phản xạ lại mắt chúng ta, làm cho lá cây có màu xanh lục và quang hợp cực kỳ kém dưới ánh sáng này." }
+                ],
+                points: 150,
+                badge: "Nhà Quang Phổ Học"
+            },
+            {
+                id: 3,
+                title: "Thử thách 3: Giới hạn nhiệt độ sinh học của sự sống",
+                description: "Hãy đặt cường độ ánh sáng <strong class='text-amber-300'>90% (Trắng)</strong>, <strong class='text-indigo-300'>CO₂ = 1000 ppm</strong>. Bắt đầu tăng nhiệt độ từ <strong class='text-rose-300'>25°C lên tới 55°C - 60°C</strong> và xem bọt khí sủi thay đổi thế nào.",
+                question: "Vì sao tốc độ quang hợp tăng nhẹ khi nóng lên nhưng lại đột ngột biến mất hoàn toàn khi nhiệt độ chạm ngưỡng >50°C?",
+                options: [
+                    { text: "Do nước sôi bọt khí sủi quá nhanh đến mức không đếm được.", correct: false, feedback: "Thí nghiệm không đun sôi nước. Rong vẫn ở trạng thái thường, bọt khí thực tế đã giảm hẳn về 0 bọt/phút." },
+                    { text: "Bởi vì nhiệt độ quá cao làm biến tính (phá hủy) hệ thống men Enzyme xúc tác quang hợp.", correct: true, feedback: "Không thể chuẩn hơn! Các phản ứng pha tối của quang hợp cần các chất xúc tác sinh học là Enzyme. Enzyme có bản chất là Protein, khi nhiệt độ vượt quá 45-50°C, protein bị đông tụ và biến tính khiến phản ứng đình trệ hoàn toàn." },
+                    { text: "Cây đóng kín khí khổng để tiết kiệm đường Glucose.", correct: false, feedback: "Mục đích đóng khí khổng chủ yếu là chống mất nước, nhưng ở 55°C thì nguyên nhân sâu xa nhất khiến sụp đổ là do enzyme quang hợp bị phá hủy hoàn toàn." }
+                ],
+                points: 200,
+                badge: "Nhà Thực Vật Học Vũ Trụ"
+            }
+        ];
+
+        // Canvas Scale for High DPI
+        function setupCanvas() {
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width * window.devicePixelRatio;
+            canvas.height = rect.height * window.devicePixelRatio;
+            ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+        }
+
+        // Custom non-blocking Alert
+        function showModal(title, msg, type = "success") {
+            modalTitle.innerText = title;
+            modalMessage.innerText = msg;
+            
+            if (type === "success") {
+                modalIconBg.className = "p-3 rounded-full bg-emerald-500/10 text-emerald-400";
+                modalIcon.setAttribute('data-lucide', 'award');
+            } else {
+                modalIconBg.className = "p-3 rounded-full bg-indigo-500/10 text-indigo-400";
+                modalIcon.setAttribute('data-lucide', 'info');
+            }
+            lucide.createIcons();
+            modal.classList.remove('hidden');
+        }
+
+        // Photosynthetic Rate Calculation Engine
+        function calculatePhotosynthesis() {
+            // 1. Light intensity factor (with light saturation point around 75%)
+            let lightFactor = 0;
+            if (lightIntensity <= 75) {
+                lightFactor = lightIntensity / 75; // linear increase
+            } else {
+                // plateau saturation
+                lightFactor = 1.0 + ((lightIntensity - 75) * 0.05 / 25); // very small increase
+            }
+
+            // 2. CO2 factor (saturation around 800ppm)
+            let co2Factor = 0;
+            if (co2Conc <= 800) {
+                co2Factor = co2Conc / 800;
+            } else {
+                co2Factor = 1.0 + ((co2Conc - 800) * 0.08 / 400);
+            }
+
+            // 3. Temperature factor (Bell curve, peak at 32-35C, dropping to 0 at 0C and 52C)
+            let tempFactor = 0;
+            if (temperature >= 0 && temperature <= 52) {
+                // Quadratic curve peaking around 32.5°C
+                // y = -0.0016 * (T - 32.5)^2 + 1
+                tempFactor = -0.0016 * Math.pow(temperature - 32.5, 2) + 1;
+                if (tempFactor < 0) tempFactor = 0;
+            } else {
+                tempFactor = 0;
+            }
+
+            // 4. Light Color Efficiency
+            // Chlorophyll absorbs Red & Blue. Reflected Green. White is a mixture.
+            let colorMultiplier = 1.0;
+            if (lightColor === 'white') colorMultiplier = 0.95;
+            else if (lightColor === 'red') colorMultiplier = 1.0;
+            else if (lightColor === 'blue') colorMultiplier = 0.85;
+            else if (lightColor === 'green') colorMultiplier = 0.08; // extremely low photosynthesis!
+
+            // Combined photosynthetic efficiency rate (0.0 to 1.0)
+            let rawRate = Math.min(lightFactor, co2Factor) * tempFactor * colorMultiplier;
+            if (rawRate < 0) rawRate = 0;
+
+            // Maximum bubble rate is 60 bubbles per minute (1 bubble per sec)
+            const bubbleRateMin = Math.round(rawRate * 60);
+
+            // Stomata opening behavior based on temperature and CO2 (simplified)
+            let stomataOpenPercent = 100;
+            if (temperature > 40) {
+                stomataOpenPercent = Math.max(10, 100 - (temperature - 40) * 6); // close stomata when too hot to preserve water
+            }
+
+            return {
+                bubbleRateMin: bubbleRateMin,
+                stomataOpenPercent: Math.round(stomataOpenPercent),
+                efficiencyPercent: Math.round(rawRate * 100)
+            };
+        }
+
+        // Draw Beaker, Rong đuôi chó & Oxygen Bubbles
+        function draw() {
+            const width = canvas.width / window.devicePixelRatio;
+            const height = canvas.height / window.devicePixelRatio;
+            const centerX = width / 2;
+            const centerY = height / 2;
+
+            // Clean background
+            ctx.fillStyle = '#020617'; // slate-950
+            ctx.fillRect(0, 0, width, height);
+
+            // Physics calculation results
+            const sim = calculatePhotosynthesis();
+
+            // 1. Draw Incoming Light Beam from top-left/right source
+            if (lightIntensity > 0) {
+                let lightBeamColor = 'rgba(255, 255, 255, ';
+                if (lightColor === 'red') lightBeamColor = 'rgba(239, 68, 68, ';
+                else if (lightColor === 'blue') lightBeamColor = 'rgba(37, 99, 235, ';
+                else if (lightColor === 'green') lightBeamColor = 'rgba(16, 185, 129, ';
+
+                const opacity = (lightIntensity / 100) * 0.15;
+                ctx.fillStyle = lightBeamColor + opacity + ')';
+                
+                // Draw spotlight cone
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(120, 0);
+                ctx.lineTo(width, height - 80);
+                ctx.lineTo(0, height - 20);
+                ctx.closePath();
+                ctx.fill();
+
+                // Draw Lamp source icon
+                ctx.beginPath();
+                ctx.arc(20, 20, 25, 0, 2 * Math.PI);
+                ctx.fillStyle = lightColor === 'white' ? '#fde047' : (lightColor === 'red' ? '#ef4444' : (lightColor === 'blue' ? '#3b82f6' : '#10b981'));
+                ctx.shadowBlur = 20;
+                ctx.shadowColor = ctx.fillStyle;
+                ctx.fill();
+                ctx.shadowBlur = 0; // Reset glow
+            }
+
+            // 2. Draw Beaker (Cốc thủy tinh)
+            const beakerW = 240;
+            const beakerH = 260;
+            const beakerX = centerX - beakerW / 2;
+            const beakerY = height - beakerH - 20;
+
+            // Beaker back shadow/reflection
+            ctx.fillStyle = 'rgba(30, 41, 59, 0.4)';
+            ctx.fillRect(beakerX, beakerY, beakerW, beakerH);
+
+            // Water Level (Nước trong cốc)
+            const waterHeight = beakerH * 0.88;
+            const waterY = beakerY + (beakerH - waterHeight);
+            
+            ctx.fillStyle = 'rgba(14, 116, 144, 0.18)'; // Cyan tinted water
+            ctx.fillRect(beakerX + 4, waterY, beakerW - 8, waterHeight);
+            
+            // Water surface line
+            ctx.beginPath();
+            ctx.moveTo(beakerX + 4, waterY);
+            ctx.lineTo(beakerX + beakerW - 4, waterY);
+            ctx.strokeStyle = '#22d3ee'; // cyan-400
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            // 3. Draw Aquatic Plant (Cây Elodea - Rong đuôi chó)
+            // Draw main stem (Thân chính hướng nghiêng)
+            const stemStartX = centerX + 20;
+            const stemStartY = beakerY + beakerH - 20;
+            const stemEndX = centerX - 30;
+            const stemEndY = waterY + 40;
+
+            ctx.strokeStyle = '#047857'; // emerald-700
+            ctx.lineWidth = 6;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(stemStartX, stemStartY);
+            ctx.quadraticCurveTo(centerX + 30, centerY + 60, stemEndX, stemEndY);
+            ctx.stroke();
+
+            // Draw Cut-stem detail (where bubbles escape)
+            ctx.beginPath();
+            ctx.arc(stemEndX, stemEndY, 5, 0, 2 * Math.PI);
+            ctx.fillStyle = '#059669'; // emerald-600
+            ctx.fill();
+            ctx.strokeStyle = '#34d399'; // light green cut edge
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            // Leaf Drawing Helper
+            function drawLeaf(x, y, rotation, scale) {
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(rotation);
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                // Draw leaf shape using bezier curves
+                ctx.quadraticCurveTo(15 * scale, -10 * scale, 30 * scale, 0);
+                ctx.quadraticCurveTo(15 * scale, 10 * scale, 0, 0);
+                ctx.closePath();
+                ctx.fillStyle = '#10b981'; // emerald-500
+                ctx.fill();
+                ctx.strokeStyle = '#065f46'; // emerald-800
+                ctx.lineWidth = 1;
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // Draw some leafy clusters along the stem
+            drawLeaf(centerX + 15, centerY + 95, -Math.PI / 4, 0.8);
+            drawLeaf(centerX + 25, centerY + 100, Math.PI * 0.75, 0.8);
+            
+            drawLeaf(centerX + 10, centerY + 60, -Math.PI / 3, 0.9);
+            drawLeaf(centerX + 18, centerY + 65, Math.PI * 0.8, 0.9);
+
+            drawLeaf(centerX - 10, centerY + 20, -Math.PI / 6, 1.0);
+            drawLeaf(centerX - 3, centerY + 24, Math.PI * 0.7, 1.0);
+
+            drawLeaf(centerX - 24, centerY - 15, -Math.PI / 8, 1.0);
+            drawLeaf(centerX - 16, centerY - 10, Math.PI * 0.65, 0.9);
+
+            // 4. Draw Glass Beaker Walls (Vẽ thành cốc thủy tinh)
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+            ctx.lineWidth = 4;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            // Left wall, bottom, right wall
+            ctx.moveTo(beakerX, beakerY);
+            ctx.lineTo(beakerX, beakerY + beakerH);
+            ctx.lineTo(beakerX + beakerW, beakerY + beakerH);
+            ctx.lineTo(beakerX + beakerW, beakerY);
+            ctx.stroke();
+
+            // Draw ticks on the beaker (Thước đo thể tích ml)
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
+            ctx.font = '9px monospace';
+            for (let h = 50; h < beakerH; h += 50) {
+                ctx.fillRect(beakerX + 4, beakerY + h, 12, 1.5);
+                ctx.fillText(`${300 - Math.round(h * 1.15)} ml`, beakerX + 20, beakerY + h + 3);
+            }
+
+            // 5. UPDATE AND DRAW BUBBLES
+            // Generate bubbles based on real-time rate
+            if (sim.bubbleRateMin > 0) {
+                // Adjust rate to spawn intervals
+                // 60 bubbles/min = 1 bubble/sec = 1 bubble every 60 frames (at 60FPS)
+                const framesBetweenSpawns = 3600 / sim.bubbleRateMin;
+                bubbleSpawnTimer++;
+
+                if (bubbleSpawnTimer >= framesBetweenSpawns) {
+                    bubbleSpawnTimer = 0;
+                    // Spawn new bubble at cut stem
+                    bubbles.push({
+                        x: stemEndX + (Math.random() - 0.5) * 4,
+                        y: stemEndY - 2,
+                        r: 2 + Math.random() * 4, // bubble size
+                        speedY: 1.0 + Math.random() * 1.5,
+                        speedX: (Math.random() - 0.5) * 0.5,
+                        opacity: 0.8
+                    });
+                }
+            }
+
+            // Update and render active bubbles
+            for (let i = bubbles.length - 1; i >= 0; i--) {
+                let b = bubbles[i];
+                b.y -= b.speedY;
+                b.x += b.speedX + Math.sin(b.y / 20) * 0.2; // slight sway effect
+
+                // Draw bubble
+                ctx.beginPath();
+                ctx.arc(b.x, b.y, b.r, 0, 2 * Math.PI);
+                ctx.fillStyle = `rgba(165, 243, 252, ${b.opacity})`; // cyan highlight
+                ctx.fill();
+                
+                // Add a small specular highlight on bubble
+                ctx.beginPath();
+                ctx.arc(b.x - b.r * 0.3, b.y - b.r * 0.3, b.r * 0.2, 0, 2 * Math.PI);
+                ctx.fillStyle = '#ffffff';
+                ctx.fill();
+
+                // Bubble boundary stroke
+                ctx.beginPath();
+                ctx.arc(b.x, b.y, b.r, 0, 2 * Math.PI);
+                ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+                ctx.lineWidth = 0.5;
+                ctx.stroke();
+
+                // Pop / Fade out when hitting water surface
+                if (b.y <= waterY) {
+                    // Create simple splash effect (particles)
+                    createPopEffect(b.x, waterY, b.r);
+                    bubbles.splice(i, 1);
+                }
+            }
+
+            // Update DOM Displays
+            hudBubbleCount.innerText = `${sim.bubbleRateMin} bọt/phút`;
+            hudStomataStatus.innerText = `${sim.stomataOpenPercent}% ${sim.stomataOpenPercent < 50 ? '(Đóng một phần)' : '(Mở rộng)'}`;
+            hudRatePercent.innerText = `${sim.efficiencyPercent}%`;
+
+            // Live preview data sync with tables
+            tdLight.innerText = `${lightIntensity}%`;
+            tdColor.innerText = lightColor === 'white' ? 'Trắng' : (lightColor === 'red' ? 'Đỏ' : (lightColor === 'blue' ? 'Xanh' : 'Lục'));
+            tdCo2.innerText = `${co2Conc} ppm`;
+            tdTemp.innerText = `${temperature}°C`;
+            tdBubble.innerText = `${sim.bubbleRateMin} bọt/phút`;
+        }
+
+        // Particle Splash when bubbles burst on top
+        let splashParticles = [];
+        function createPopEffect(x, y, r) {
+            for (let i = 0; i < 4; i++) {
+                splashParticles.push({
+                    x: x,
+                    y: y,
+                    vx: (Math.random() - 0.5) * 2,
+                    vy: -Math.random() * 1.5,
+                    life: 15,
+                    maxLife: 15
+                });
+            }
+        }
+
+        function drawParticles() {
+            for (let i = splashParticles.length - 1; i >= 0; i--) {
+                let p = splashParticles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life--;
+
+                if (p.life <= 0) {
+                    splashParticles.splice(i, 1);
+                    continue;
+                }
+
+                ctx.fillStyle = `rgba(165, 243, 252, ${p.life / p.maxLife})`;
+                ctx.fillRect(p.x, p.y, 2, 2);
+            }
+        }
+
+        // Master Animation Loop
+        function animate() {
+            draw();
+            drawParticles();
+            requestAnimationFrame(animate);
+        }
+
+        // Quest answering validation engine
+        function checkAnswer(optionIdx) {
+            const currentQuest = quests[currentQuestIndex];
+            const option = currentQuest.options[optionIdx];
+
+            questFeedback.classList.remove('hidden', 'bg-emerald-950/50', 'border-emerald-500/30', 'text-emerald-300', 'bg-rose-950/50', 'border-rose-500/30', 'text-rose-300');
+
+            if (option.correct) {
+                let rewardXP = 0;
+                if (!completedQuests.has(currentQuest.id)) {
+                    completedQuests.add(currentQuest.id);
+                    rewardXP = currentQuest.points;
+                    score += rewardXP;
+                    updateScoreDisplay();
+                }
+
+                questFeedback.className = "p-4 border rounded-xl text-xs font-medium bg-emerald-950/50 border-emerald-500/30 text-emerald-300 space-y-2 mt-3 flex flex-col";
+                questFeedback.innerHTML = `
+                    <div class="flex items-center gap-2 font-bold text-emerald-400">
+                        <i data-lucide="check-circle" class="w-4 h-4"></i> Xuất Sắc! Bạn đã trả lời hoàn toàn chính xác.
+                    </div>
+                    <p class="leading-relaxed">${option.feedback}</p>
+                    ${rewardXP > 0 ? `<div class="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded font-extrabold w-max">+${rewardXP} XP Nghiên cứu</div>` : ''}
+                `;
+                lucide.createIcons();
+
+                setTimeout(() => {
+                    if (currentQuestIndex < quests.length - 1) {
+                        showModal(
+                            "Chúc Mừng Đạt Thành Tựu!",
+                            `Bạn đã hoàn thành thử thách "${currentQuest.title}". Nhận huy hiệu học tập mới: "${currentQuest.badge}". Thử thách tiếp theo đã được mở khóa!`,
+                            "success"
+                        );
+                        currentQuestIndex++;
+                        loadQuest(currentQuestIndex);
+                    } else {
+                        showModal(
+                            "Nhà Khoa Học Thực Vật Vũ Trụ!",
+                            "Tuyệt diệu! Bạn đã chinh phục toàn bộ chuỗi thí nghiệm khám phá sinh lý học thực vật. Bạn có thể tự tổng hợp công thức & ứng dụng quang học ở phần tổng kết bên dưới!",
+                            "success"
+                        );
+                    }
+                }, 1800);
+
+            } else {
+                questFeedback.className = "p-4 border rounded-xl text-xs font-medium bg-rose-950/50 border-rose-500/30 text-rose-300 flex items-start gap-2 mt-3";
+                questFeedback.innerHTML = `
+                    <i data-lucide="alert-octagon" class="w-4 h-4 flex-shrink-0 mt-0.5"></i>
+                    <div>
+                        <div class="font-bold text-rose-400">Dự đoán chưa chính xác!</div>
+                        <p class="mt-1 leading-relaxed">${option.feedback}</p>
+                    </div>
+                `;
+                lucide.createIcons();
+            }
+        }
+
+        // Render Active Mission to DOM
+        function loadQuest(idx) {
+            const q = quests[idx];
+            questTitle.innerHTML = q.title;
+            questDescription.innerHTML = q.description;
+            questQuestion.innerText = q.question;
+
+            questOptions.innerHTML = '';
+            questFeedback.classList.add('hidden');
+
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-2.5 rounded-lg text-xs border border-slate-700 bg-slate-900/60 hover:bg-slate-800 hover:border-emerald-500/50 transition-all focus:outline-none flex items-center justify-between text-slate-300";
+                btn.innerHTML = `
+                    <span>${opt.text}</span>
+                    <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-500"></i>
+                `;
+                btn.onclick = () => checkAnswer(index);
+                questOptions.appendChild(btn);
+            });
+            lucide.createIcons();
+        }
+
+        // Gamified Score & Rank Engine
+        function updateScoreDisplay() {
+            scoreDisplay.innerText = `${score} XP`;
+
+            let badge = "Tập Sự Sinh Học";
+            if (score >= 450) {
+                badge = "Nhà Thực Vật Học Vũ Trụ 👑";
+                badgeDisplay.className = "text-xs font-bold text-emerald-400";
+            } else if (score >= 250) {
+                badge = "Nhà Quang Phổ Học 🔬";
+                badgeDisplay.className = "text-xs font-semibold text-indigo-400";
+            } else if (score >= 100) {
+                badge = "Học Viên Quang Năng 🍃";
+                badgeDisplay.className = "text-xs font-semibold text-amber-400";
+            }
+            badgeDisplay.innerText = badge;
+        }
+
+        // Append Current Setup to Measurement Journal
+        function saveLabRecord() {
+            const sim = calculatePhotosynthesis();
+            const timestamp = new Date().toLocaleTimeString('vi-VN', {hour: '2-digit', minute:'2-digit', second:'2-digit'});
+
+            const record = {
+                light: lightIntensity,
+                color: lightColor === 'white' ? 'Trắng' : (lightColor === 'red' ? 'Đỏ' : (lightColor === 'blue' ? 'Xanh' : 'Lục')),
+                co2: co2Conc,
+                temp: temperature,
+                bubble: sim.bubbleRateMin,
+                time: timestamp
+            };
+
+            savedRecords.unshift(record);
+            if (savedRecords.length > 5) savedRecords.pop(); // Keep top 5 latest rows
+
+            renderSavedRecords();
+        }
+
+        // Render saved logs
+        function renderSavedRecords() {
+            if (savedRecords.length === 0) {
+                recordsList.innerHTML = `<div class="text-slate-500 text-center py-4 italic">Chưa có bản ghi thực nghiệm nào. Hãy đo đạc và nhấn lưu!</div>`;
+                return;
+            }
+
+            recordsList.innerHTML = '';
+            savedRecords.forEach((rec) => {
+                const item = document.createElement('div');
+                item.className = "flex justify-between items-center bg-slate-950 p-2.5 rounded-lg border border-slate-800 hover:border-slate-700/50 transition-all font-mono";
+                item.innerHTML = `
+                    <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-slate-300">
+                        <span class="text-slate-500">[${rec.time}]</span>
+                        <span>Ánh sáng: <strong>${rec.light}%</strong></span>
+                        <span>Màu: <strong class="text-slate-400">${rec.color}</strong></span>
+                        <span>CO₂: <strong class="text-indigo-400">${rec.co2}ppm</strong></span>
+                        <span>Nhiệt: <strong class="text-rose-400">${rec.temp}°C</strong></span>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-emerald-400 font-extrabold">${rec.bubble} bọt/phút</span>
+                    </div>
+                `;
+                recordsList.appendChild(item);
+            });
+        }
+
+        // Initialize event handlers
+        function initEvents() {
+            // Slider Listeners
+            sliderLight.addEventListener('input', (e) => {
+                lightIntensity = parseInt(e.target.value);
+                valLight.innerText = `${lightIntensity}%`;
+            });
+
+            sliderCo2.addEventListener('input', (e) => {
+                co2Conc = parseInt(e.target.value);
+                valCo2.innerText = `${co2Conc} ppm`;
+            });
+
+            sliderTemp.addEventListener('input', (e) => {
+                temperature = parseInt(e.target.value);
+                valTemp.innerText = `${temperature}°C`;
+            });
+
+            // Color Spectrum Buttons
+            const colorButtons = document.querySelectorAll('.color-btn');
+            colorButtons.forEach((btn) => {
+                btn.addEventListener('click', (e) => {
+                    // Remove ring effect from previous
+                    colorButtons.forEach((b) => b.classList.remove('ring-2', 'ring-emerald-500', 'ring-offset-2', 'ring-offset-slate-800'));
+                    
+                    // Add active state styling
+                    btn.classList.add('ring-2', 'ring-emerald-500', 'ring-offset-2', 'ring-offset-slate-800');
+                    lightColor = btn.getAttribute('data-color');
+
+                    // Synchronize spectrum indicator dot color
+                    let dotHex = '#ffffff';
+                    if (lightColor === 'red') dotHex = '#ef4444';
+                    else if (lightColor === 'blue') dotHex = '#2563eb';
+                    else if (lightColor === 'green') dotHex = '#10b981';
+
+                    hudSpectrumColorDot.style.backgroundColor = dotHex;
+                    hudSpectrumColorText.innerText = btn.innerText;
+                });
+            });
+
+            // Reset Default
+            btnReset.addEventListener('click', () => {
+                lightIntensity = 50;
+                co2Conc = 400;
+                temperature = 25;
+                lightColor = 'white';
+
+                sliderLight.value = 50;
+                sliderCo2.value = 400;
+                sliderTemp.value = 25;
+
+                valLight.innerText = "50%";
+                valCo2.innerText = "400 ppm";
+                valTemp.innerText = "25°C";
+
+                // Trigger click on white button
+                document.querySelector('[data-color="white"]').click();
+            });
+
+            // Collapsible theory block
+            const toggleTheoryBtn = document.getElementById('toggle-theory');
+            const theoryContent = document.getElementById('theory-content');
+            const theoryChevron = document.getElementById('theory-chevron');
+            
+            toggleTheoryBtn.addEventListener('click', () => {
+                theoryContent.classList.toggle('hidden');
+                theoryChevron.classList.toggle('rotate-180');
+            });
+
+            // Add measurement
+            btnAddRecord.addEventListener('click', () => {
+                saveLabRecord();
+                // Add some initial XP
+                if (!completedQuests.has('first_journal_entry')) {
+                    completedQuests.add('first_journal_entry');
+                    score += 25;
+                    updateScoreDisplay();
+                    showModal("Nhật ký thực nghiệm đầu tiên!", "Bạn đã lưu số liệu đo đạc chuẩn xác đầu tiên của mình thành công vào sổ tay Lab. Cộng thêm 25 XP nghiên cứu!", "success");
+                }
+            });
+
+            // Close modal listener
+            modalBtnClose.addEventListener('click', () => {
+                modal.classList.add('hidden');
+            });
+
+            window.addEventListener('resize', () => {
+                setupCanvas();
+            });
+        }
+
+        // Onload Entrypoint
+        window.onload = function() {
+            lucide.createIcons();
+            setupCanvas();
+            loadQuest(0);
+            initEvents();
+            animate();
+        };
+    </script>
+</body>
+</html>
